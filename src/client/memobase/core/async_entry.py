@@ -120,7 +120,7 @@ class AsyncMemoBaseClient:
     ) -> list[dict]:
         r = unpack_response(
             await self._client.get(
-                f"/project/users?search={search}&order_by={order_by}&order_desc={order_desc}&limit={limit}&offset={offset}"
+                f"/project/users?search={quote_plus(search)}&order_by={order_by}&order_desc={order_desc}&limit={limit}&offset={offset}"
             )
         )
         return r.data["users"]
@@ -220,22 +220,22 @@ class AsyncUser:
     ) -> list[UserProfile]:
         params = f"?max_token_size={max_token_size}"
         if prefer_topics:
-            prefer_topics_query = [f"&prefer_topics={pt}" for pt in prefer_topics]
+            prefer_topics_query = [f"&prefer_topics={quote_plus(pt)}" for pt in prefer_topics]
             params += "&".join(prefer_topics_query)
         if only_topics:
-            only_topics_query = [f"&only_topics={ot}" for ot in only_topics]
+            only_topics_query = [f"&only_topics={quote_plus(ot)}" for ot in only_topics]
             params += "&".join(only_topics_query)
         if max_subtopic_size:
             params += f"&max_subtopic_size={max_subtopic_size}"
         if topic_limits:
-            params += f"&topic_limits_json={json.dumps(topic_limits)}"
+            params += f"&topic_limits_json={quote_plus(json.dumps(topic_limits))}"
         if chats:
             for c in chats:
                 try:
                     OpenAICompatibleMessage(**c)
                 except ValidationError as e:
                     raise ValueError(f"Invalid chat message: {e}")
-            chats_query = f"&chats_str={json.dumps(chats)}"
+            chats_query = f"&chats_str={quote_plus(json.dumps(chats))}"
             params += chats_query
         r = unpack_response(
             await self.project_client.client.get(
@@ -306,7 +306,7 @@ class AsyncUser:
         similarity_threshold: float = 0.5,
         time_range_in_days: int = 180,
     ) -> list[UserEventData]:
-        params = f"?query={query}&topk={topk}&similarity_threshold={similarity_threshold}&time_range_in_days={time_range_in_days}"
+        params = f"?query={quote_plus(query)}&topk={topk}&similarity_threshold={similarity_threshold}&time_range_in_days={time_range_in_days}"
         r = unpack_response(
             await self.project_client.client.get(
                 f"/users/event/search/{self.user_id}{params}"
@@ -321,7 +321,7 @@ class AsyncUser:
         similarity_threshold: float = 0.2,
         time_range_in_days: int = 180,
     ) -> list[UserEventData]:
-        params = f"?query={query}&topk={topk}&similarity_threshold={similarity_threshold}&time_range_in_days={time_range_in_days}"
+        params = f"?query={quote_plus(query)}&topk={topk}&similarity_threshold={similarity_threshold}&time_range_in_days={time_range_in_days}"
         r = unpack_response(
             await self.project_client.client.get(
                 f"/users/event_gist/search/{self.user_id}{params}"
@@ -347,15 +347,15 @@ class AsyncUser:
     ) -> str:
         params = f"?max_token_size={max_token_size}"
         if prefer_topics:
-            prefer_topics_query = [f"&prefer_topics={pt}" for pt in prefer_topics]
+            prefer_topics_query = [f"&prefer_topics={quote_plus(pt)}" for pt in prefer_topics]
             params += "&".join(prefer_topics_query)
         if only_topics:
-            only_topics_query = [f"&only_topics={ot}" for ot in only_topics]
+            only_topics_query = [f"&only_topics={quote_plus(ot)}" for ot in only_topics]
             params += "&".join(only_topics_query)
         if max_subtopic_size:
             params += f"&max_subtopic_size={max_subtopic_size}"
         if topic_limits:
-            params += f"&topic_limits_json={json.dumps(topic_limits)}"
+            params += f"&topic_limits_json={quote_plus(json.dumps(topic_limits))}"
         if profile_event_ratio:
             params += f"&profile_event_ratio={profile_event_ratio}"
         if require_event_summary is not None:
@@ -368,7 +368,7 @@ class AsyncUser:
                     OpenAICompatibleMessage(**c)
                 except ValidationError as e:
                     raise ValueError(f"Invalid chat message: {e}")
-            chats_query = f"&chats_str={json.dumps(chats)}"
+            chats_query = f"&chats_str={quote_plus(json.dumps(chats))}"
             params += chats_query
         if event_similarity_threshold:
             params += f"&event_similarity_threshold={event_similarity_threshold}"
