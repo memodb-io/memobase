@@ -18,6 +18,10 @@ assert (
     CONFIG.embedding_provider in FACTORIES
 ), f"Unsupported embedding provider: {CONFIG.embedding_provider}"
 
+# Some OpenAI-compatible providers (e.g. DashScope) reject batches larger than 10.
+# Chunk to stay under common limits while remaining correct for larger ones.
+MAX_EMBEDDING_BATCH = 10
+
 
 async def check_embedding_sanity():
     if not CONFIG.enable_event_embedding:
@@ -46,7 +50,16 @@ async def get_embedding(
     model = model or CONFIG.embedding_model
     try:
         start_time = time.time()
-        results = await FACTORIES[CONFIG.embedding_provider](model, texts, phase)
+        factory = FACTORIES[CONFIG.embedding_provider]
+        if len(texts) <= MAX_EMBEDDING_BATCH:
+            results = await factory(model, texts, phase)
+        else:
+            chunks = []
+            for i in range(0, len(texts), MAX_EMBEDDING_BATCH):
+                batch = texts[i : i + MAX_EMBEDDING_BATCH]
+                chunk = await factory(model, batch, phase)
+                chunks.append(chunk)
+            results = np.concatenate(chunks, axis=0)
         latency_ms = (time.time() - start_time) * 1000
     except Exception as e:
         LOG.error(f"Error in get_embedding: {e} {format_exc()}")
