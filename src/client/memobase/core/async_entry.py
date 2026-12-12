@@ -369,7 +369,7 @@ class AsyncUser:
                     raise ValueError(f"Invalid chat message: {e}")
             chats_query = f"&chats_str={json.dumps(chats)}"
             params += chats_query
-        if event_similarity_threshold:
+        if event_similarity_threshold is not None:
             params += f"&event_similarity_threshold={event_similarity_threshold}"
         if customize_context_prompt:
             params += (
