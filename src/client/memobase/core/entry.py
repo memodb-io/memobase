@@ -37,7 +37,8 @@ class MemoBaseClient:
         assert (
             self.api_key is not None
         ), "api_key of memobase client is required, pass it as argument or set it as environment variable(MEMOBASE_API_KEY)"
-        self.base_url = str(HttpUrl(self.project_url)) + self.api_version.strip("/")
+        project_url = str(HttpUrl(self.project_url)).rstrip("/")
+        self.base_url = f"{project_url}/{self.api_version.strip('/')}"
 
         self._client = httpx.Client(
             base_url=self.base_url,
